@@ -1,0 +1,58 @@
+[
+    {
+        "index": 0,
+        "timestamp": "2026-12-10 22:41:25",
+        "data": {
+            "nama": "System Genesis",
+            "nim": "00000000",
+            "nama_sertifikat": "Genesis Block — Inisialisasi Sistem SertiChain",
+            "tanggal_terbit": "2026-12-10",
+            "penerbit": "SertiChain Core"
+        },
+        "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "nonce": 41,
+        "hash": "000cd516194505b623e6f40a6dc3d21613dd1f2b701672de419ae7473f0d80e8"
+    },
+    {
+        "index": 1,
+        "timestamp": "2026-12-10 22:41:25",
+        "data": {
+            "nama": "Dera Amelia",
+            "nim": "H1D024002",
+            "nama_sertifikat": "Pelatihan Keamanan Siber dan Kriptografi Dasar",
+            "tanggal_terbit": "2026-12-04",
+            "penerbit": "Jurusan Informatika Unsoed"
+        },
+        "previous_hash": "000cd516194505b623e6f40a6dc3d21613dd1f2b701672de419ae7473f0d80e8",
+        "nonce": 20,
+        "hash": "004160ab648b3b7a4097655777a00cc043e5d790f696c67d2830a9494cc83426"
+    },
+    {
+        "index": 2,
+        "timestamp": "2026-12-10 22:41:25",
+        "data": {
+            "nama": "Putri Isnaini Laksita Utami",
+            "nim": "H1D024078",
+            "nama_sertifikat": "Workshop Pengembangan Aplikasi Blockchain Python",
+            "tanggal_terbit": "2026-12-05",
+            "penerbit": "Jurusan Informatika Unsoed"
+        },
+        "previous_hash": "004160ab648b3b7a4097655777a00cc043e5d790f696c67d2830a9494cc83426",
+        "nonce": 173,
+        "hash": "00c3196d12a2baf9e605c68c16d5484c96c598ff795ad1499f4db67e2b55564a"
+    },
+    {
+        "index": 3,
+        "timestamp": "2026-12-10 22:41:25",
+        "data": {
+            "nama": "Zainab Feizia",
+            "nim": "H1D024097",
+            "nama_sertifikat": "Sertifikasi Audit Integritas Data Digital",
+            "tanggal_terbit": "2026-12-06",
+            "penerbit": "Jurusan Informatika Unsoed"
+        },
+        "previous_hash": "00c3196d12a2baf9e605c68c16d5484c96c598ff795ad1499f4db67e2b55564a",
+        "nonce": 282,
+        "hash": "0072ef808f8a1401a22c9c940d15a3476b19c6afe44cf116dafd8ad1ed18b595"
+    }
+]

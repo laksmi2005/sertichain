@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Simulasi Serangan{% endblock %}
+
+{% block hero %}
+  <section class="max-w-6xl mx-auto px-6 md:px-8 pt-10 pb-4 flex flex-col gap-2">
+    <h1 class="font-display font-extrabold text-3xl md:text-4xl text-ink-on-dark tracking-tight">
+      Simulasi Serangan Blok
+    </h1>
+    <p class="font-body text-sm md:text-base text-ink-on-dark-muted max-w-2xl">
+      Ubah isi data sertifikat pada blok yang sudah tersimpan tanpa menghitung ulang hash-nya, lalu uji deteksi kecurangan pada halaman Rantai Blockchain.
+    </p>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <section class="max-w-2xl mx-auto w-full bg-card border border-card-border rounded-2xl p-6 md:p-8 shadow-bento">
+    <div class="pb-5 mb-6 border-b border-card-border flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">warning</span>
+      </div>
+      <div>
+        <h2 class="font-display font-bold text-lg text-ink">Manipulasi Data Blok (Tanpa Re-Hash)</h2>
+        <p class="font-body text-xs text-ink-muted">Pilih blok target lalu ubah salah satu datanya untuk menguji validasi rantai.</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('tamper_certificate') }}" method="POST" class="flex flex-col gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <label for="block_index" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Pilih Blok Target</label>
+          <select id="block_index" name="block_index" onchange="loadBlockData()"
+                  class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm text-ink">
+            {% for block in blocks %}
+              <option value="{{ block.index }}">
+                Blok #{{ block.index }}: {{ block.data.nama }} ({{ block.data.nama_sertifikat }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="nama" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Nama Penerima Sertifikat</label>
+          <input type="text" id="nama" name="nama" required
+                 class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm text-ink">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="nim" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">NIM / ID Peserta</label>
+          <input type="text" id="nim" name="nim" required
+                 class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm font-mono text-ink">
+        </div>
+
+        <div class="md:col-span-2 flex flex-col gap-1.5">
+          <label for="nama_sertifikat" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Nama Sertifikat</label>
+          <input type="text" id="nama_sertifikat" name="nama_sertifikat" required
+                 class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm text-ink">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="tanggal_terbit" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Tanggal Terbit</label>
+          <input type="text" id="tanggal_terbit" name="tanggal_terbit" required
+                 class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm font-mono text-ink">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="penerbit" class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Penerbit</label>
+          <input type="text" id="penerbit" name="penerbit" required
+                 class="w-full rounded-xl border-card-border bg-canvas focus:bg-card focus:border-emerald-cta focus:ring-emerald-cta text-sm text-ink">
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-card-border flex flex-wrap items-center gap-3">
+        <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 active:scale-[0.98] transition-all">
+          Ubah Data Secara Paksa
+        </button>
+        <a href="{{ url_for('index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-canvas hover:bg-card-border text-ink border border-card-border font-semibold text-sm transition-colors">
+          Kembali
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    const blocksData = {{ blocks | tojson }};
+
+    function loadBlockData() {
+      const selectedIndex = parseInt(document.getElementById("block_index").value, 10);
+      const target = blocksData.find(b => b.index === selectedIndex);
+      if (!target) return;
+
+      document.getElementById("nama").value = target.data.nama || "";
+      document.getElementById("nim").value = target.data.nim || "";
+      document.getElementById("nama_sertifikat").value = target.data.nama_sertifikat || "";
+      document.getElementById("tanggal_terbit").value = target.data.tanggal_terbit || "";
+      document.getElementById("penerbit").value = target.data.penerbit || "";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const selectEl = document.getElementById("block_index");
+      if (blocksData.length > 1) {
+        selectEl.value = blocksData[blocksData.length - 1].index;
+      }
+      loadBlockData();
+    });
+  </script>
+{% endblock %}

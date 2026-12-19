@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Buku Besar Rantai Blok{% endblock %}
+
+{% block hero %}
+  <section class="max-w-6xl mx-auto px-6 md:px-8 pt-10 pb-4 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div class="flex flex-col gap-2 max-w-2xl">
+      <h1 class="font-display font-extrabold text-3xl md:text-4xl text-ink-on-dark tracking-tight">
+        Buku Besar Rantai Blok
+      </h1>
+      <p class="font-body text-sm md:text-base text-ink-on-dark-muted">
+        Pantau catatan sertifikat digital dan verifikasi integritas seluruh rantai SHA-256 secara real-time.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <form action="{{ url_for('validate_chain') }}" method="POST">
+        <button id="btn-validate-chain" type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-emerald-cta hover:bg-emerald-cta-hover text-white font-semibold text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-glow focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian active:scale-[0.98] transition-all">
+          Validasi Rantai
+        </button>
+      </form>
+
+      <a href="{{ url_for('issue_certificate') }}" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-obsidian-elevated hover:bg-obsidian-border text-ink-on-dark border border-obsidian-border font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-glow active:scale-[0.98] transition-all">
+        Terbitkan Sertifikat
+      </a>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <!-- Floating Bento KPI Strip -->
+  <section aria-label="Ringkasan Rantai Blok" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+    <!-- KPI 1 -->
+    <article class="h-full bg-card border border-card-border rounded-2xl p-6 shadow-bento flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Total Blok Tercatat</span>
+        <span class="w-9 h-9 rounded-xl bg-canvas border border-card-border text-ink flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+        </span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <p class="font-display font-extrabold text-2xl text-ink tabular-nums">{{ chain|length }} Blok</p>
+        <p class="font-body text-xs text-ink-muted">
+          1 Genesis Block &amp; {{ (chain|length - 1) if chain|length > 0 else 0 }} Sertifikat Digital
+        </p>
+      </div>
+    </article>
+
+    <!-- KPI 2 -->
+    <article class="h-full bg-card border border-card-border rounded-2xl p-6 shadow-bento flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Proof-of-Work</span>
+        <span class="w-9 h-9 rounded-xl bg-canvas border border-card-border text-ink flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
+        </span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <p class="font-display font-extrabold text-2xl text-ink tabular-nums">Difficulty {{ difficulty }} ("{{ '0' * difficulty }}...")</p>
+        <p class="font-body text-xs text-ink-muted">Target awalan hash SHA-256 tervalidasi</p>
+      </div>
+    </article>
+
+    <!-- KPI 3 -->
+    <article class="h-full bg-card border border-card-border rounded-2xl p-6 shadow-bento flex flex-col justify-between gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Status Verifikasi Terakhir</span>
+        {% if validation_result and validation_result.valid %}
+          <span class="w-9 h-9 rounded-xl bg-emerald-soft border border-emerald-soft text-emerald-soft-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+          </span>
+        {% elif validation_result and not validation_result.valid %}
+          <span class="w-9 h-9 rounded-xl bg-red-100 border border-red-200 text-red-700 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">gpp_bad</span>
+          </span>
+        {% else %}
+          <span class="w-9 h-9 rounded-xl bg-canvas border border-card-border text-ink-muted flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pending</span>
+          </span>
+        {% endif %}
+      </div>
+      <div class="flex flex-col gap-1">
+        {% if validation_result and validation_result.valid %}
+          <p class="font-display font-extrabold text-2xl text-emerald-cta">VALID ({{ chain|length }}/{{ chain|length }} Blok)</p>
+          <p class="font-body text-xs text-ink-muted">Seluruh hash SHA-256 &amp; tautan blok terverifikasi</p>
+        {% elif validation_result and not validation_result.valid %}
+          <p class="font-display font-extrabold text-2xl text-red-600">TIDAK VALID (Blok #{{ validation_result.invalid_block_index }})</p>
+          <p class="font-body text-xs text-red-700">Terdeteksi perubahan data pada rantai blok</p>
+        {% else %}
+          <p class="font-display font-extrabold text-2xl text-ink-muted">Belum Divalidasi</p>
+          <p class="font-body text-xs text-ink-muted">Tekan "Validasi Rantai" untuk audit integritas</p>
+        {% endif %}
+      </div>
+    </article>
+  </section>
+
+  <!-- Banner Detail Hasil Validasi -->
+  {% if validation_result %}
+    <section aria-live="polite"
+             class="rounded-2xl p-5 border shadow-card-soft flex items-start gap-4 {% if validation_result.valid %}bg-emerald-soft/70 border-emerald-cta/30 text-emerald-soft-ink{% else %}bg-red-50 border-red-300 text-red-900{% endif %}">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {% if validation_result.valid %}bg-emerald-cta text-white{% else %}bg-red-600 text-white{% endif %}">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">
+          {% if validation_result.valid %}verified_user{% else %}report{% endif %}
+        </span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h2 class="font-display font-bold text-base">Status Integritas: {{ validation_result.message }}</h2>
+        <p class="font-body text-sm opacity-90">{{ validation_result.reason }}</p>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Chronological Blockchain Timeline -->
+  <section aria-label="Daftar Blok Rantai" class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display font-bold text-lg text-ink">Jejak Kronologis Rantai Blok</h2>
+        <span class="px-2.5 py-0.5 rounded-full bg-card border border-card-border font-mono text-xs text-ink-muted tabular-nums">{{ chain|length }} / {{ chain|length }} Blok</span>
+      </div>
+      <span class="font-body text-xs text-ink-muted">Diurutkan dari Genesis Block (#0) ke blok terbaru</span>
+    </div>
+
+    {% if chain %}
+      <div class="relative flex flex-col gap-6">
+        <!-- Vertical Timeline Rail (Desktop) -->
+        <div class="hidden md:block absolute left-6 top-8 bottom-8 w-px bg-card-border" aria-hidden="true"></div>
+
+        {% for block in chain %}
+          {% set is_tampered = validation_result and (not validation_result.valid) and (validation_result.invalid_block_index == block.index) %}
+          {% set is_verified = validation_result and validation_result.valid %}
+          {% set words = block.data.nama.split() %}
+          {% set initials = ((words[0][0] ~ words[1][0]) if words|length >= 2 else block.data.nama[:2])|upper %}
+
+          <div class="relative flex flex-col md:flex-row gap-5 items-stretch">
+            <!-- Timeline Node -->
+            <div class="hidden md:flex flex-col items-center pt-6 z-10">
+              <div class="w-12 h-12 rounded-2xl border-4 border-canvas shadow-sm flex items-center justify-center font-mono font-semibold text-sm tabular-nums {% if is_tampered %}bg-red-600 text-white{% elif block.index == 0 %}bg-obsidian text-ink-on-dark{% else %}bg-card text-ink ring-2 ring-card-border{% endif %}">
+                #{{ block.index }}
+              </div>
+            </div>
+
+            <!-- Block Card -->
+            <article class="flex-1 bg-card rounded-2xl p-6 shadow-card-soft flex flex-col gap-6 {% if is_tampered %}border-2 border-red-500 bg-red-50/30{% else %}border border-card-border{% endif %}">
+              <!-- Card Header -->
+              <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b {% if is_tampered %}border-red-200{% else %}border-card-border{% endif %}">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="md:hidden px-2.5 py-1 rounded-lg font-mono font-semibold text-xs {% if is_tampered %}bg-red-600 text-white{% elif block.index == 0 %}bg-obsidian text-ink-on-dark{% else %}bg-canvas border border-card-border text-ink{% endif %}">#{{ block.index }}</span>
+                  <h3 class="font-display font-bold text-lg text-ink">Blok #{{ block.index }}</h3>
+
+                  {% if block.index == 0 %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-soft text-amber-soft-ink font-semibold text-xs">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">flag</span>
+                      <span>Genesis Block</span>
+                    </span>
+                  {% elif is_tampered %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white font-semibold text-xs">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                      <span>TERDETEKSI MANIPULASI</span>
+                    </span>
+                  {% elif is_verified %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-soft text-emerald-soft-ink font-semibold text-xs">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                      <span>Terverifikasi</span>
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-canvas border border-card-border text-ink-muted font-semibold text-xs">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span>
+                      <span>Sertifikat Digital</span>
+                    </span>
+                  {% endif %}
+                </div>
+
+                <div class="flex items-center gap-4 font-mono text-xs text-ink-muted tabular-nums">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">schedule</span>
+                    <span>{{ block.timestamp }}</span>
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-canvas border border-card-border text-ink font-medium">Nonce: {{ block.nonce }}</span>
+                </div>
+              </header>
+
+              <!-- Card Body: 12-Col Split -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left: Identity & Certificate Metadata -->
+                <div class="lg:col-span-6 flex flex-col gap-5">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl font-display font-bold text-sm flex items-center justify-center shrink-0 {% if is_tampered %}bg-red-100 text-red-700{% elif block.index == 0 %}bg-amber-soft text-amber-soft-ink{% else %}bg-emerald-soft text-emerald-soft-ink{% endif %}">
+                      {{ initials }}
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-base text-ink">{{ block.data.nama }}</span>
+                      <span class="font-mono text-xs text-ink-muted tabular-nums">NIM / ID: {{ block.data.nim }}</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-canvas border border-card-border rounded-xl p-4 flex flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                      <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Nama Sertifikat</span>
+                      <span class="font-display font-bold text-sm text-ink">{{ block.data.nama_sertifikat }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 pt-2 border-t border-card-border">
+                      <div class="flex flex-col gap-0.5">
+                        <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Tanggal Terbit</span>
+                        <span class="font-mono text-xs text-ink font-medium tabular-nums">{{ block.data.tanggal_terbit }}</span>
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <span class="font-body font-semibold text-xs uppercase tracking-wider text-ink-muted">Penerbit</span>
+                        <span class="font-body text-xs text-ink font-semibold">{{ block.data.penerbit }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Dark Terminal Hash Inspector -->
+                <div class="lg:col-span-6 bg-terminal-bg rounded-xl p-4 flex flex-col gap-3.5 text-terminal-ink {% if is_tampered %}ring-2 ring-red-500{% endif %}">
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs text-terminal-muted">
+                        Previous Hash {% if block.index > 0 %}(Tautan #{{ block.index - 1 }}){% endif %}
+                      </span>
+                      <button type="button" data-copy-value="{{ block.previous_hash }}" class="copy-hash-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-terminal-surface hover:bg-obsidian-border text-terminal-ink font-body font-medium text-xs transition-colors">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+                        <span>Salin</span>
+                      </button>
+                    </div>
+                    <div class="bg-terminal-surface rounded-lg px-3 py-2 border border-obsidian-border">
+                      <p class="font-mono text-xs text-terminal-muted break-all leading-relaxed">{{ block.previous_hash }}</p>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs text-terminal-muted">Hash Blok Ini (SHA-256)</span>
+                      <button type="button" data-copy-value="{{ block.hash }}" class="copy-hash-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-terminal-surface hover:bg-obsidian-border text-terminal-ink font-body font-medium text-xs transition-colors">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+                        <span>Salin</span>
+                      </button>
+                    </div>
+                    <div class="bg-terminal-surface rounded-lg px-3 py-2 border {% if is_tampered %}border-red-500/60{% else %}border-obsidian-border{% endif %}">
+                      <p class="font-mono text-xs break-all leading-relaxed {% if is_tampered %}text-red-300{% else %}text-terminal-ink{% endif %}">
+                        {% if block.hash.startswith('0' * difficulty) %}
+                          <span class="{% if is_tampered %}text-red-400{% else %}text-emerald-glow{% endif %} font-semibold">{{ block.hash[:difficulty] }}</span>{{ block.hash[difficulty:] }}
+                        {% else %}
+                          {{ block.hash }}
+                        {% endif %}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-card border border-card-border rounded-2xl p-8 text-center text-sm text-ink-muted shadow-card-soft">
+        Belum ada blok di dalam rantai. Silakan terbitkan sertifikat pertama Anda.
+      </div>
+    {% endif %}
+  </section>
+
+  <script>
+    document.querySelectorAll('.copy-hash-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.getAttribute('data-copy-value') || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).catch(() => {});
+        }
+        const label = btn.querySelector('span:last-child');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (label) label.textContent = 'Tersalin';
+        if (icon) icon.textContent = 'check';
+        btn.classList.add('bg-emerald-cta', 'text-white');
+        btn.classList.remove('bg-terminal-surface');
+        setTimeout(() => {
+          if (label) label.textContent = 'Salin';
+          if (icon) icon.textContent = 'content_copy';
+          btn.classList.remove('bg-emerald-cta', 'text-white');
+          btn.classList.add('bg-terminal-surface');
+        }, 1600);
+      });
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,41 @@
+/* SertiChain custom styles layered on Tailwind CSS */
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+.hero-grid-bg {
+    position: relative;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.hero-dots-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1.25px, transparent 1.25px);
+    background-size: 24px 24px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    -webkit-mask-image: radial-gradient(170px circle at var(--mx, -200px) var(--my, -200px), #000 0%, transparent 100%);
+    mask-image: radial-gradient(170px circle at var(--mx, -200px) var(--my, -200px), #000 0%, transparent 100%);
+}
+
+.hero-grid-bg.is-hovering .hero-dots-glow {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-dots-glow {
+        display: none;
+    }
+}
